@@ -206,10 +206,10 @@ pip3 install git+https://github.com/facebookresearch/sam2.git
 mkdir -p ~/.cache/sam2
 cd ~/.cache/sam2
 # Check https://github.com/facebookresearch/sam2 for current checkpoint URLs
-wget -q "https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_small.pt"
+wget -q "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt" -O ~/.cache/sam2/sam2.1_hiera_small.pt
 ls -lh ~/.cache/sam2/
 ```
-Expected: `sam2_hiera_small.pt` exists, ~180MB.
+Expected: `sam2.1_hiera_small.pt` exists, ~180MB.
 
 - [ ] **Step 4: Install CLIP and Open3D**
 
@@ -227,8 +227,9 @@ python3 - <<'EOF'
 import torch
 from sam2.build_sam import build_sam2
 from sam2.automatic_mask_generator import SAM2AutomaticMaskGenerator
-model = build_sam2("sam2_hiera_small.pt", device="cuda",
-                    config_file="sam2_hiera_s.yaml")
+model = build_sam2("configs/sam2.1/sam2.1_hiera_s.yaml",
+                   os.path.expanduser("~/.cache/sam2/sam2.1_hiera_small.pt"),
+                   device="cuda")
 print("SAM2 loaded on", next(model.parameters()).device)
 EOF
 ```
@@ -1341,7 +1342,9 @@ class VisualDefectDetector(Node):
 
         from sam2.build_sam import build_sam2
         from sam2.automatic_mask_generator import SAM2AutomaticMaskGenerator
-        sam2_model = build_sam2('sam2_hiera_small.pt', device=device)
+        sam2_model = build_sam2('configs/sam2.1/sam2.1_hiera_s.yaml',
+                        os.path.expanduser('~/.cache/sam2/sam2.1_hiera_small.pt'),
+                        device=device)
         self._mask_generator = SAM2AutomaticMaskGenerator(
             model=sam2_model,
             points_per_side=16,

@@ -1,0 +1,32 @@
+# ros_gz_bridge topic mappings for x500_depth in tank_farm world.
+#
+# Depth camera (StereoOV7251) uses explicit <topic>depth_camera</topic> in SDF,
+# so its topics are short and predictable.
+#
+# RGB camera (IMX214) has no explicit topic, so Gazebo auto-generates the full path.
+# If the model spawns with a different instance name than x500_depth_0, update the
+# gz_topic_name below. Verify at runtime with: gz topic -l | grep IMX214
+
+- ros_topic_name: /camera/depth_image
+  gz_topic_name: /depth_camera
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/camera_info
+  gz_topic_name: /depth_camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/points
+  gz_topic_name: /depth_camera/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/image
+  gz_topic_name: /world/tank_farm/model/x500_depth_0/link/camera_link/sensor/IMX214/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
