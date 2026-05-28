@@ -1,0 +1,7 @@
+build/
+install/
+log/
+.superpowers/
+__pycache__/
+*.pyc
+*.egg-info/
