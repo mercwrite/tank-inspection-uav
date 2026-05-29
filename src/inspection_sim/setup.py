@@ -14,6 +14,8 @@ setup(
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')),
         (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
+        (os.path.join('share', package_name, 'models', 'x500_inspection'),
+         glob('models/x500_inspection/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

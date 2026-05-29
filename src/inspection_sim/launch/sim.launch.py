@@ -11,18 +11,20 @@ def generate_launch_description():
     bridge_config = os.path.join(pkg_dir, 'config', 'bridge_params.yaml')
     px4_dir = os.path.expanduser('~/PX4-Autopilot')
 
+    gz_resource_path = (
+        os.path.join(px4_dir, 'Tools/simulation/gz/models') + ':' +
+        os.path.join(px4_dir, 'Tools/simulation/gz/worlds')
+    )
+
     gz_sim = ExecuteProcess(
         cmd=['gz', 'sim', '-r', world_file],
         output='screen',
-        additional_env={
-            'GZ_SIM_RESOURCE_PATH': os.path.join(px4_dir, 'Tools/simulation/gz/models') +
-                                    ':' + os.path.join(px4_dir, 'Tools/simulation/gz/worlds'),
-        }
+        additional_env={'GZ_SIM_RESOURCE_PATH': gz_resource_path}
     )
 
-    # PX4 SITL: wait 3s for Gazebo to start, then spawn drone
+    # PX4 SITL: wait 5s for Gazebo to fully load, then spawn drone
     px4_sitl = TimerAction(
-        period=3.0,
+        period=5.0,
         actions=[ExecuteProcess(
             cmd=[
                 f'{px4_dir}/build/px4_sitl_default/bin/px4',
@@ -31,19 +33,19 @@ def generate_launch_description():
             ],
             additional_env={
                 'PX4_SYS_AUTOSTART': '4001',
-                'PX4_GZ_MODEL': 'x500_depth',
-                'PX4_GZ_MODEL_POSE': '0,-10,0.3,0,0,0',
+                'PX4_GZ_MODEL': 'x500',
+                'PX4_GZ_MODEL_POSE': '0,0,0.3,0,0,0',
                 'PX4_GZ_WORLD': 'tank_farm',
-                'GZ_SIM_RESOURCE_PATH': os.path.join(px4_dir, 'Tools/simulation/gz/models'),
+                'GZ_SIM_RESOURCE_PATH': gz_resource_path,
             },
             cwd=px4_dir,
             output='screen',
         )]
     )
 
-    # Micro XRCE-DDS agent: bridges PX4 uORB topics to ROS2
+    # Micro XRCE-DDS agent: wait for PX4 to boot before bridging
     uxrce_agent = TimerAction(
-        period=5.0,
+        period=12.0,
         actions=[ExecuteProcess(
             cmd=['MicroXRCEAgent', 'udp4', '-p', '8888'],
             output='screen',
@@ -52,7 +54,7 @@ def generate_launch_description():
 
     # ros_gz_bridge: bridges Gazebo sensor topics to ROS2
     ros_gz_bridge = TimerAction(
-        period=4.0,
+        period=6.0,
         actions=[Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
@@ -61,4 +63,13 @@ def generate_launch_description():
         )]
     )
 
-    return LaunchDescription([gz_sim, px4_sitl, uxrce_agent, ros_gz_bridge])
+    # MAVProxy: lightweight GCS that sends heartbeats so PX4's GCS check passes
+    mavproxy = TimerAction(
+        period=14.0,
+        actions=[ExecuteProcess(
+            cmd=['mavproxy.py', '--master=udp:127.0.0.1:14550', '--daemon'],
+            output='screen',
+        )]
+    )
+
+    return LaunchDescription([gz_sim, px4_sitl, uxrce_agent, ros_gz_bridge, mavproxy])

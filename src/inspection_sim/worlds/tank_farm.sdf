@@ -6,6 +6,22 @@
       <real_time_factor>1.0</real_time_factor>
     </physics>
 
+    <!-- GPS origin: PX4 default SITL location (Zurich). This anchors navsat
+         coordinates so NED (0,0) always maps to the world origin regardless
+         of spawn timing. -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>47.397742</latitude_deg>
+      <longitude_deg>8.545594</longitude_deg>
+      <elevation>488.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+
+    <!-- Atmosphere and magnetic field required for barometer and magnetometer sensors -->
+    <atmosphere type="adiabatic"/>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+
     <plugin filename="gz-sim-physics-system"
             name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system"
@@ -18,6 +34,12 @@
     </plugin>
     <plugin filename="gz-sim-imu-system"
             name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system"
+            name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system"
+            name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system"
+            name="gz::sim::systems::NavSat"/>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
@@ -47,10 +69,11 @@
       </link>
     </model>
 
-    <!-- Tank 1: clean reference tank, center at (0, 0), top at z=8 -->
+    <!-- Tank 1: clean reference tank, center at (30, 0). Drone spawns at world
+         origin so tanks must be clear of origin. -->
     <model name="storage_tank_1">
       <static>true</static>
-      <pose>0 0 4 0 0 0</pose>
+      <pose>30 0 4 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
@@ -69,10 +92,10 @@
       </link>
     </model>
 
-    <!-- Tank 2: inspection target, center at (18, 0) -->
+    <!-- Tank 2: inspection target, center at (50, 0) -->
     <model name="storage_tank_2">
       <static>true</static>
-      <pose>18 0 4 0 0 0</pose>
+      <pose>50 0 4 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
@@ -91,10 +114,10 @@
       </link>
     </model>
 
-    <!-- Rust patch on tank 2: orange-brown box flush against surface (x=23 = 18+5) -->
+    <!-- Rust patch on tank 2: flush against surface (x=55 = 50+5) -->
     <model name="rust_patch">
       <static>true</static>
-      <pose>23.02 0 5 0 0 0</pose>
+      <pose>55.02 0 5 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
@@ -114,10 +137,10 @@
       </link>
     </model>
 
-    <!-- Geometric dent proxy on tank 2: box protruding from surface (y=-5 face) -->
+    <!-- Geometric dent proxy on tank 2: box protruding from south face -->
     <model name="dent_proxy">
       <static>true</static>
-      <pose>18 -5.15 4.5 0 0 0</pose>
+      <pose>50 -5.15 4.5 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
@@ -136,19 +159,19 @@
       </link>
     </model>
 
-    <!-- Pipeline connecting tanks (rotated cylinder along X axis) -->
+    <!-- Pipeline connecting tanks (center at x=40, length=14 spans tank edges) -->
     <model name="pipeline">
       <static>true</static>
-      <pose>9 -3 1.5 0 1.5707963 0</pose>
+      <pose>40 -3 1.5 0 1.5707963 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.3</radius><length>18.0</length></cylinder>
+            <cylinder><radius>0.3</radius><length>14.0</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.3</radius><length>18.0</length></cylinder>
+            <cylinder><radius>0.3</radius><length>14.0</length></cylinder>
           </geometry>
           <material>
             <ambient>0.5 0.5 0.5 1</ambient>

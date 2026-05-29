@@ -1,0 +1,8 @@
+mission_executor:
+  ros__parameters:
+    tank_center_x: 50.0
+    tank_center_y: 0.0
+    tank_radius: 5.0
+    flight_altitude: 5.0
+    dwell_time: 3.0
+    waypoint_threshold: 0.5
