@@ -59,5 +59,26 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}],
         remappings=camera_remappings + [('odom', '/odom')],
     )
+    
+    visual_defect_detector = Node(
+            package='perception_3d',
+            executable='visual_defect_detector',
+            name='visual_defect_detector',
+            output='screen',
+        )
+    
+    geometric_defect_detector = Node(
+            package='perception_3d',
+            executable='geometric_defect_detector',
+            name='geometric_defect_detector',
+            output='screen',
+        )
+    
+    defect_aggregator = Node(
+            package='perception_3d',
+            executable='defect_aggregator',
+            name='defect_aggregator',
+            output='screen',
+        )
 
-    return LaunchDescription([camera_tf, odom_tf, rtabmap, rtabmap_viz])
+    return LaunchDescription([camera_tf, odom_tf, rtabmap, rtabmap_viz, visual_defect_detector, geometric_defect_detector, defect_aggregator])

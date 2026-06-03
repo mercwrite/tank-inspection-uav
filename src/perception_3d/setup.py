@@ -22,6 +22,7 @@ setup(
             'odom_to_tf = perception_3d.odom_to_tf:main',
             'visual_defect_detector = perception_3d.visual_detector:main',
             'geometric_defect_detector = perception_3d.geometric_detector:main',
+            'defect_aggregator = perception_3d.defect_aggregator:main',
         ],
     },
 )
