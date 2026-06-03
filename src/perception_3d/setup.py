@@ -21,6 +21,7 @@ setup(
             'cloud_nan_filter = perception_3d.cloud_nan_filter:main',
             'odom_to_tf = perception_3d.odom_to_tf:main',
             'visual_defect_detector = perception_3d.visual_detector:main',
+            'geometric_defect_detector = perception_3d.geometric_detector:main',
         ],
     },
 )
