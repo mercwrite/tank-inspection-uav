@@ -1,28 +1,40 @@
-# ros_gz_bridge topic mappings.
-#
-# Camera entries are disabled while PX4_GZ_MODEL=x500 (no OakD-Lite spawned).
-# Re-enable once the camera attachment to the drone is resolved.
-#
-# - ros_topic_name: /camera/depth_image
-#   gz_topic_name: /depth_camera
-#   ros_type_name: sensor_msgs/msg/Image
-#   gz_type_name: gz.msgs.Image
-#   direction: GZ_TO_ROS
-#
-# - ros_topic_name: /camera/camera_info
-#   gz_topic_name: /depth_camera/camera_info
-#   ros_type_name: sensor_msgs/msg/CameraInfo
-#   gz_type_name: gz.msgs.CameraInfo
-#   direction: GZ_TO_ROS
-#
-# - ros_topic_name: /camera/points
-#   gz_topic_name: /depth_camera/points
-#   ros_type_name: sensor_msgs/msg/PointCloud2
-#   gz_type_name: gz.msgs.PointCloudPacked
-#   direction: GZ_TO_ROS
-#
-# - ros_topic_name: /camera/image
-#   gz_topic_name: /world/tank_farm/model/x500_depth_0/link/camera_link/sensor/IMX214/image
-#   ros_type_name: sensor_msgs/msg/Image
-#   gz_type_name: gz.msgs.Image
-#   direction: GZ_TO_ROS
+# ros_gz_bridge topic mappings for x500_depth (OakD-Lite camera).
+
+- ros_topic_name: /clock
+  gz_topic_name: /world/tank_farm/clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+
+
+# Gazebo ground-truth odometry → /odom.  Used instead of ICP odometry
+# because ICP drifts badly on the underconstrained flat ground plane.
+- ros_topic_name: /odom
+  gz_topic_name: /model/x500_depth_0/odometry
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/depth_image
+  gz_topic_name: /depth_camera
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/camera_info
+  gz_topic_name: /world/tank_farm/model/x500_depth_0/link/camera_link/sensor/IMX214/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/points
+  gz_topic_name: /depth_camera/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/image
+  gz_topic_name: /world/tank_farm/model/x500_depth_0/link/camera_link/sensor/IMX214/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS

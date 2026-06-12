@@ -1,0 +1,82 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Displays:
+    - Class: rtabmap_rviz_plugins/MapCloud
+      Name: 3D Map
+      Enabled: true
+      Download map: false
+      Download namespace: rtabmap
+      Cloud decimation: 1
+      Cloud voxel size (m): 0.05
+      Cloud max depth (m): 0
+      Cloud min depth (m): 0
+      Cloud from scan: false
+      Color Transformer: RGB8
+      Style: Points
+      Size (Pixels): 2
+      Size (m): 0.01
+      Node filtering radius (m): 0
+      Node filtering angle (degrees): 30
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /rtabmap/mapData
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Visual Defects
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /defects/visual
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Geometric Defects
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /defects/geometric
+    - Class: rviz_default_plugins/MarkerArray
+      Name: All Defects
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /defects/all
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+  Global Options:
+    Fixed Frame: map
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+  Current Tool: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Target Frame: map
+      Focal Point:
+        X: 30
+        Y: 0
+        Z: 4
+      Distance: 30
+      Pitch: 0.6
+      Yaw: 0.78
+      Near Clip Distance: 0.01
+      Invert Z Axis: false

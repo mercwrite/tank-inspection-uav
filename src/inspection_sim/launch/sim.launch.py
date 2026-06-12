@@ -11,10 +11,14 @@ def generate_launch_description():
     bridge_config = os.path.join(pkg_dir, 'config', 'bridge_params.yaml')
     px4_dir = os.path.expanduser('~/PX4-Autopilot')
 
-    gz_resource_path = (
-        os.path.join(px4_dir, 'Tools/simulation/gz/models') + ':' +
-        os.path.join(px4_dir, 'Tools/simulation/gz/worlds')
-    )
+    # Our models directory comes first so Gazebo finds x500_depth_rgbd here
+    # before PX4's x500_depth. PX4's paths follow for x500_base and OakD-Lite.
+    gz_resource_path = ':'.join(filter(None, [
+        os.path.join(pkg_dir, 'models'),  # inspection_sim/share/inspection_sim/models
+        os.environ.get('GZ_SIM_RESOURCE_PATH', ''),
+        os.path.join(px4_dir, 'Tools/simulation/gz/models'),
+        os.path.join(px4_dir, 'Tools/simulation/gz/worlds'),
+    ]))
 
     gz_sim = ExecuteProcess(
         cmd=['gz', 'sim', '-r', world_file],
@@ -22,7 +26,7 @@ def generate_launch_description():
         additional_env={'GZ_SIM_RESOURCE_PATH': gz_resource_path}
     )
 
-    # PX4 SITL: wait 5s for Gazebo to fully load, then spawn drone
+    # PX4 SITL: wait 5s for Gazebo to fully load, then attach to pre-spawned model
     px4_sitl = TimerAction(
         period=5.0,
         actions=[ExecuteProcess(
@@ -32,9 +36,11 @@ def generate_launch_description():
                 '-s', 'etc/init.d-posix/rcS',
             ],
             additional_env={
-                'PX4_SYS_AUTOSTART': '4001',
-                'PX4_GZ_MODEL': 'x500',
-                'PX4_GZ_MODEL_POSE': '0,0,0.3,0,0,0',
+                'PX4_SYS_AUTOSTART': '4002',
+                # Attach to the model pre-included in tank_farm.sdf instead
+                # of spawning dynamically — ensures camera sensors initialise
+                # with the world renderer.
+                'PX4_GZ_MODEL_NAME': 'x500_depth_0',
                 'PX4_GZ_WORLD': 'tank_farm',
                 'GZ_SIM_RESOURCE_PATH': gz_resource_path,
             },

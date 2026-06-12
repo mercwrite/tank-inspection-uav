@@ -16,11 +16,15 @@ class MissionExecutor(Node):
     def __init__(self):
         super().__init__('mission_executor')
         
-        self.declare_parameter('tank_center_x', 50.0)  # Gazebo ENU x (east),  Tank 2 = 50
-        self.declare_parameter('tank_center_y', 0.0)   # Gazebo ENU y (north), Tank 2 = 0
+        self.declare_parameter('tank_center_x', 50.0)
+        self.declare_parameter('tank_center_y', 0.0)
         self.declare_parameter('tank_radius', 5.0)
         self.declare_parameter('flight_altitude', 11.0)
-        self.declare_parameter('dwell_time', 3.0)
+        self.declare_parameter('n_waypoints', 16)
+        self.declare_parameter('altitude_layers', 3)
+        self.declare_parameter('altitude_step', 3.0)
+        self.declare_parameter('standoff', 6.0)
+        self.declare_parameter('dwell_time', 2.0)
         self.declare_parameter('waypoint_threshold', 0.5)
 
         self.offboard_pub = self.create_publisher(OffboardControlMode, '/fmu/in/offboard_control_mode', PX4_QOS)
@@ -135,7 +139,11 @@ class MissionExecutor(Node):
             self.get_parameter('tank_center_x').value,
             self.get_parameter('tank_center_y').value,
             self.get_parameter('tank_radius').value,
-            self.get_parameter('flight_altitude').value,
+            altitude=self.get_parameter('flight_altitude').value,
+            n_waypoints=self.get_parameter('n_waypoints').value,
+            standoff=self.get_parameter('standoff').value,
+            altitude_layers=self.get_parameter('altitude_layers').value,
+            altitude_step=self.get_parameter('altitude_step').value,
         )
         if raw:
             high_z    = raw[0][2] - 8.0                      # 8m above orbit altitude in NED
