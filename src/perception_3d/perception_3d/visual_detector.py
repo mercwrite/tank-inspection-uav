@@ -5,11 +5,15 @@ import cv2
 import PIL.Image
 from typing import Optional, Tuple
 import open_clip
+import tf2_ros
+import tf2_geometry_msgs
 from cv_bridge import CvBridge
 import message_filters
+from geometry_msgs.msg import PointStamped
 from sensor_msgs.msg import Image, CameraInfo
 from visualization_msgs.msg import MarkerArray, Marker
 import rclpy
+import rclpy.time
 from rclpy.node import Node
 
 
@@ -84,6 +88,8 @@ class VisualDefectDetector(Node):
         self._K: Optional[np.ndarray] = None
         self._frame_count = 0
         self._marker_id = 0
+        self._tf_buffer = tf2_ros.Buffer()
+        self._tf_listener = tf2_ros.TransformListener(self._tf_buffer, self)
 
         rgb_sub = message_filters.Subscriber(self, Image, '/camera/image')
         depth_sub = message_filters.Subscriber(self, Image, '/camera/depth_image')
@@ -108,6 +114,16 @@ class VisualDefectDetector(Node):
         if self._K is None:
             return
 
+        try:
+            tf = self._tf_buffer.lookup_transform(
+                'map',
+                rgb_msg.header.frame_id,
+                rclpy.time.Time(),
+            )
+        except tf2_ros.TransformException as e:
+            self.get_logger().warn(f'TF lookup failed: {e}', throttle_duration_sec=5.0)
+            return
+
         rgb = self._bridge.imgmsg_to_cv2(rgb_msg, 'rgb8')
         depth = self._bridge.imgmsg_to_cv2(depth_msg, '32FC1')
 
@@ -121,12 +137,18 @@ class VisualDefectDetector(Node):
             if label == self.CLEAN_LABEL or similarity < self.CLIP_THRESHOLD:
                 continue
 
-            point = mask_to_3d_point(mask, depth, self._K)
-            if point is None:
+            cam_point = mask_to_3d_point(mask, depth, self._K)
+            if cam_point is None:
                 continue
 
+            ps = PointStamped()
+            ps.header = rgb_msg.header
+            ps.point.x, ps.point.y, ps.point.z = cam_point
+            map_ps = tf2_geometry_msgs.do_transform_point(ps, tf)
+            map_point = (map_ps.point.x, map_ps.point.y, map_ps.point.z)
+
             marker_array.markers.append(
-                self._make_marker(point, label, rgb_msg.header)
+                self._make_marker(map_point, label, rgb_msg.header.stamp)
             )
 
         if marker_array.markers:
@@ -150,9 +172,10 @@ class VisualDefectDetector(Node):
         best = sims.argmax().item()
         return self.DEFECT_LABELS[best], float(sims[best])
 
-    def _make_marker(self, point, label, header) -> Marker:
+    def _make_marker(self, point, label, stamp) -> Marker:
         m = Marker()
-        m.header = header
+        m.header.frame_id = 'map'
+        m.header.stamp = stamp
         m.ns = 'visual_defects'
         m.id = self._marker_id
         self._marker_id += 1

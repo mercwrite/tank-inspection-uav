@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>inspection_bringup</name>
+  <version>0.1.0</version>
+  <description>Top-level bringup launch for the full UAV inspection system</description>
+  <maintainer email="markandrew1805@gmail.com">mercwrite</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>inspection_sim</exec_depend>
+  <exec_depend>inspection_mission</exec_depend>
+  <exec_depend>perception_3d</exec_depend>
+  <exec_depend>inspection_viz</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

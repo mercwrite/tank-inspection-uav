@@ -3,6 +3,10 @@ mission_executor:
     tank_center_x: 50.0
     tank_center_y: 0.0
     tank_radius: 5.0
-    flight_altitude: 5.0
-    dwell_time: 3.0
+    flight_altitude: 11.0   # top-layer altitude (m), one step above tank top (8m)
+    n_waypoints: 16         # per altitude layer; 16 gives ~48% horizontal overlap at 6m standoff
+    altitude_layers: 3      # top / mid / low — covers full 8m tank height
+    altitude_step: 3.0      # metres between layers; 3×3m spans 0–9m with ≥30% vertical overlap
+    standoff: 6.0           # metres beyond tank radius for orbit radius
+    dwell_time: 1.0
     waypoint_threshold: 0.5

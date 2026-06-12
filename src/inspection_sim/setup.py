@@ -16,6 +16,8 @@ setup(
         (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
         (os.path.join('share', package_name, 'models', 'x500_inspection'),
          glob('models/x500_inspection/*')),
+        (os.path.join('share', package_name, 'models', 'x500_depth_rgbd'),
+         glob('models/x500_depth_rgbd/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

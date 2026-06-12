@@ -181,5 +181,14 @@
       </link>
     </model>
 
+    <!-- Custom x500 with OakD-Lite camera where depth sensor is 640x360
+         (16:9) to match the IMX214 RGB (1920x1080). Instance named
+         x500_depth_0 so bridge entries and PX4_GZ_MODEL_NAME are unchanged. -->
+    <include>
+      <uri>model://x500_depth_rgbd</uri>
+      <name>x500_depth_0</name>
+      <pose>0 0 0.3 0 0 0</pose>
+    </include>
+
   </world>
 </sdf>

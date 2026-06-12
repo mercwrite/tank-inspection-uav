@@ -45,7 +45,6 @@ class DefectAggregator(Node):
     def __init__(self):
         super().__init__('defect_aggregator')
         self._registry = DefectRegistry(dedup_radius=0.5)
-        self._marker_id = 0
 
         self.create_subscription(MarkerArray, '/defects/visual', self._on_visual, 10)
         self.create_subscription(MarkerArray, '/defects/geometric', self._on_geometric, 10)
@@ -71,6 +70,33 @@ class DefectAggregator(Node):
         registry_msg = String()
         registry_msg.data = json.dumps(self._registry.to_dict_list())
         self._registry_pub.publish(registry_msg)
+
+        marker_array = MarkerArray()
+        stamp = self.get_clock().now().to_msg()
+        for i, rec in enumerate(self._registry.to_dict_list()):
+            m = Marker()
+            m.header.frame_id = 'map'
+            m.header.stamp = stamp
+            m.ns = 'all_defects'
+            m.id = i
+            m.action = Marker.ADD
+            m.pose.position.x = rec['x']
+            m.pose.position.y = rec['y']
+            m.pose.position.z = rec['z']
+            m.pose.orientation.w = 1.0
+            m.color.a = 1.0
+            if rec['source'] == 'visual':
+                m.type = Marker.SPHERE
+                m.scale.x = m.scale.y = m.scale.z = 0.25
+                m.color.r = 1.0
+            else:
+                m.type = Marker.CUBE
+                m.scale.x = m.scale.y = m.scale.z = 0.35
+                m.color.r = 1.0
+                m.color.g = 1.0
+            m.text = rec['defect_type']
+            marker_array.markers.append(m)
+        self._all_pub.publish(marker_array)
 
 
 def main(args=None):
